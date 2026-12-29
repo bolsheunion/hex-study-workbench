@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1296" height="780" viewBox="0 0 1296 780" role="img" aria-label="示例课的条件概率知识地图和章节目录">
+<defs>
+<pattern id="dot" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#639b96" opacity=".25"/></pattern>
+<radialGradient id="sea"><stop stop-color="#16474a"/><stop offset="1" stop-color="#0b3036"/></radialGradient>
+<path id="node" d="M-58.89,34 L-88.33,17 L-88.33,-17 L-58.89,-34 L-58.89,-68 L-29.44,-85 L0,-68 L29.44,-85 L58.89,-68 L58.89,-34 L88.33,-17 L88.33,17 L58.89,34 L58.89,68 L29.44,85 L0,68 L-29.44,85 L-58.89,68Z" stroke="#679b98" stroke-width="1.6" fill="#18454b" stroke-linejoin="round"/>
+</defs>
+<rect width="1296" height="780" rx="20" fill="#f1f6f3"/>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" fill="#152f33">
+<g transform="translate(30 17) scale(.8)"><rect width="52" height="52" rx="15" fill="#0b383b"/><path d="M26 5 35 10V20L26 25 17 20V10Z" fill="#a4edcd"/><path d="m16 22 9 5v10l-9 5-9-5V27Z" fill="#4ac4a8"/><path d="m36 22 9 5v10l-9 5-9-5V27Z" fill="#ffe2a3"/></g>
+<text x="85" y="47" font-size="25" font-weight="700" fill="#0f3a3b">Hex Study</text>
+<text x="240" y="45" font-size="17" fill="#415c5e">概率与证据 · 示例</text>
+<g font-size="17" font-weight="600"><text x="554" y="45" fill="#006b5b">知识地图</text><rect x="554" y="63" width="68" height="3" rx="1" fill="#007562"/><text x="669" y="45">练习室</text><text x="767" y="45">复习台账</text></g>
+<circle cx="1054" cy="39" r="5" fill="#189772"/><text x="1068" y="45" font-size="17">Codex</text>
+<rect x="1162" y="18" width="100" height="40" rx="10" stroke="#cfdfdf" fill="white"/><text x="1180" y="44" font-size="17">＋ 课程</text>
+<rect x="26" y="82" width="800" height="670" rx="24" fill="url(#sea)"/>
+<rect x="26" y="82" width="800" height="670" rx="24" fill="url(#dot)"/>
+<g fill="#c3e7de" font-size="15"><circle cx="58" cy="115" r="4" fill="#9eeec6"/><text x="70" y="120">章节全景　1–2 级</text><text x="713" y="120">全部看清</text><text x="50" y="720">待探索</text><text x="210" y="720">能迁移</text></g>
+<rect x="106" y="710" width="17" height="10" rx="2" fill="#376066"/><rect x="126" y="710" width="17" height="10" rx="2" fill="#3e7974"/><rect x="146" y="710" width="17" height="10" rx="2" fill="#3a9b86"/><rect x="166" y="710" width="17" height="10" rx="2" fill="#6dc4a7"/><rect x="186" y="710" width="17" height="10" rx="2" fill="#aeebd3"/>
+<g text-anchor="middle"><circle cx="425" cy="425" r="300" fill="none" stroke="#93b6b6" stroke-opacity=".22" stroke-dasharray="2 7"/>
+<g transform="translate(307 221)"><use xlink:href="#node"/><text y="-30" font-size="14" fill="#abd1cc">01</text><text y="7" font-size="21" font-weight="600" fill="#e5f7f3">事件与样本</text><text y="32" fill="#aed3d2" font-size="15">2 个知识点</text></g>
+<g transform="translate(543 221)"><use xlink:href="#node"/><text y="-30" font-size="14" fill="#abd1cc">02</text><text y="7" font-size="21" font-weight="600" fill="#e5f7f3">条件化</text><text y="32" fill="#aed3d2" font-size="15">2 个知识点</text></g>
+<g transform="translate(661 425)"><use xlink:href="#node"/><text y="-30" font-size="14" fill="#abd1cc">03</text><text y="7" font-size="21" font-weight="600" fill="#e5f7f3">独立性</text><text y="32" fill="#aed3d2" font-size="15">2 个知识点</text></g>
+<g transform="translate(543 629)"><use xlink:href="#node"/><text y="-30" font-size="14" fill="#abd1cc">04</text><text y="7" font-size="21" font-weight="600" fill="#e5f7f3">全概率</text><text y="32" fill="#aed3d2" font-size="15">2 个知识点</text></g>
+<g transform="translate(307 629)"><use xlink:href="#node"/><text y="-30" font-size="14" fill="#abd1cc">05</text><text y="7" font-size="21" font-weight="600" fill="#e5f7f3">逆向推断</text><text y="32" fill="#aed3d2" font-size="15">2 个知识点</text></g>
+<g transform="translate(189 425)"><use xlink:href="#node"/><text y="-30" font-size="14" fill="#abd1cc">06</text><text y="7" font-size="21" font-weight="600" fill="#e5f7f3">抽样与判断</text><text y="32" fill="#aed3d2" font-size="15">2 个知识点</text></g>
+<g transform="translate(425 425)"><path d="M-117.78,34 L-147.22,17 L-147.22,-17 L-117.78,-34 L-117.78,-68 L-88.33,-85 L-88.33,-119 L-58.89,-136 L-29.44,-119 L0,-136 L29.44,-119 L58.89,-136 L88.33,-119 L88.33,-85 L117.78,-68 L117.78,-34 L147.22,-17 L147.22,17 L117.78,34 L117.78,68 L88.33,85 L88.33,119 L58.89,136 L29.44,119 L0,136 L-29.44,119 L-58.89,136 L-88.33,119 L-88.33,85 L-117.78,68Z" stroke="#dcf9ec" stroke-width="2" fill="#b6ecd6"/><text y="-44" font-size="17" fill="#2c6c5f">第 01 章</text><text font-size="32" y="9" fill="#123f3d" font-weight="700">条件概率</text><text y="47" font-size="17" fill="#245d54">6 节 · 12 个知识点</text></g></g>
+<rect x="851" y="82" width="419" height="670" rx="24" stroke="#dce7e4" fill="white"/>
+<text x="888" y="130" font-size="16" font-weight="600" fill="#016953">本章导读</text>
+<text x="888" y="179" font-size="32" font-weight="700">条件概率</text>
+<g font-size="17" fill="#415d61">
+<text x="888" y="219">雨天有多少次迟到，迟到的日子里又有多</text>
+<text x="888" y="250">少次下雨？两次计数的分子相同，分母取</text>
+<text x="888" y="281">自不同的人群。</text></g>
+<text x="888" y="326" font-weight="600" font-size="19">本章目录</text>
+<g transform="translate(890 364)"><path d="M0 -14H344" stroke="#e3eeeb"/><rect width="33" height="33" rx="9" y="-3" fill="#edf6f2"/><text x="8" y="19" font-size="14" fill="#216860">01</text><text x="50" y="20" font-size="17" font-weight="600">事件与样本</text><text x="250" y="20" fill="#587477" font-size="14">2 个知识点　›</text></g>
+<g transform="translate(890 419)"><path d="M0 -14H344" stroke="#e3eeeb"/><rect width="33" height="33" rx="9" y="-3" fill="#edf6f2"/><text x="8" y="19" font-size="14" fill="#216860">02</text><text x="50" y="20" font-size="17" font-weight="600">条件化</text><text x="250" y="20" fill="#587477" font-size="14">2 个知识点　›</text></g>
+<g transform="translate(890 474)"><path d="M0 -14H344" stroke="#e3eeeb"/><rect width="33" height="33" rx="9" y="-3" fill="#edf6f2"/><text x="8" y="19" font-size="14" fill="#216860">03</text><text x="50" y="20" font-size="17" font-weight="600">独立性</text><text x="250" y="20" fill="#587477" font-size="14">2 个知识点　›</text></g>
+<g transform="translate(890 529)"><path d="M0 -14H344" stroke="#e3eeeb"/><rect width="33" height="33" rx="9" y="-3" fill="#edf6f2"/><text x="8" y="19" font-size="14" fill="#216860">04</text><text x="50" y="20" font-size="17" font-weight="600">全概率</text><text x="250" y="20" fill="#587477" font-size="14">2 个知识点　›</text></g>
+<g transform="translate(890 584)"><path d="M0 -14H344" stroke="#e3eeeb"/><rect width="33" height="33" rx="9" y="-3" fill="#edf6f2"/><text x="8" y="19" font-size="14" fill="#216860">05</text><text x="50" y="20" font-size="17" font-weight="600">逆向推断</text><text x="250" y="20" fill="#587477" font-size="14">2 个知识点　›</text></g>
+<g transform="translate(890 639)"><path d="M0 -14H344" stroke="#e3eeeb"/><rect width="33" height="33" rx="9" y="-3" fill="#edf6f2"/><text x="8" y="19" font-size="14" fill="#216860">06</text><text x="50" y="20" font-size="17" font-weight="600">抽样与判断</text><text x="250" y="20" fill="#587477" font-size="14">2 个知识点　›</text></g>
+<rect x="888" y="681" width="148" height="43" rx="11" fill="#006e63"/><text x="922" y="709" font-size="16" fill="#fff">从本章出题</text><text x="1156" y="709" font-size="16" fill="#365c5a">复习台账</text>
+</g></svg>

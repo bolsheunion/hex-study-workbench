@@ -32,6 +32,9 @@ __pycache__/
 .ruff_cache/
 build/
 dist/
+runtime/
+*.whl
+*.hex-bank.json
 node_modules/
 .idea/
 .vscode/

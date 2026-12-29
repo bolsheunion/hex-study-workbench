@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Hex Study · 知识工作台</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<main id="stage"><div class="splash">正在打开本机课程…</div></main>
+<dialog id="popup" aria-label="工作台窗口"></dialog>
+<dialog id="busy" aria-label="处理中">
+  <div class="loader"></div><h2 id="busyText"></h2>
+  <p id="busyDetail">Codex 正在处理本次请求。当前课程会保留在本机。</p>
+  <button class="outline" id="cancel">停止等待</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>工作台需要启用 JavaScript。</noscript>
+</body>
+</html>
