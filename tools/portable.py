@@ -24,9 +24,9 @@ FILES = (
     "README.md", "LICENSE", "THIRD_PARTY.md", "run.py", "start.cmd", "requirements.txt",
     "examples/demo.json", "examples/questions.json", "examples/echoes.md",
     "workbench/__init__.py", "workbench/codex.py", "workbench/model.py", "workbench/materials.py",
-    "workbench/records.py", "workbench/store.py", "workbench/service.py", "workbench/server.py",
+    "workbench/records.py", "workbench/store.py", "workbench/service.py", "workbench/server.py", "workbench/tasks.py",
     "web/index.html", "web/logo.svg", "web/app.js", "web/library.js", "web/practice.js",
-    "web/map.js", "web/shared.js", "web/style.css",
+    "web/map.js", "web/shared.js", "web/workspace.js", "web/style.css",
     "docs/guide.md", "docs/architecture.md", "docs/preview.svg", "docs/verification.md",
 )
 

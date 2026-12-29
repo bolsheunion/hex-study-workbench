@@ -38,23 +38,11 @@ export async function api(action, data = {}) {
   if (!res.ok) throw Error(value.error || "操作未完成。");
   return value;
 }
-export async function task(action, data, title) {
-  const job = crypto.randomUUID();
-  const cancel = $("#cancel");
-  const local = action === "read";
-  $("#busyText").textContent = title;
-  $("#busyDetail").textContent = local ? "文件正在本机解析。" :
-    "本次请求由已登录的 Codex 处理，停止后可保留原稿。";
-  cancel.hidden = local;
-  cancel.disabled = false;
-  cancel.onclick = async () => {
-    cancel.disabled = true;
-    try { await api("cancel",{job}); }
-    catch (e) { toast(e.message); }
-  };
-  spin.oncancel = ev => ev.preventDefault();
+export async function readFile(data) {
+  $("#busyText").textContent="正在本机提取资料";
+  spin.oncancel=ev=>ev.preventDefault();
   spin.showModal();
-  try { return await api(action,{...data,job}); }
+  try { return await api("read",data); }
   finally { spin.close(); }
 }
 const paths = {
@@ -133,7 +121,10 @@ export const mapTo = (key="0", depth = key.split(".").length === 4 ? 3 : Math.mi
   ui.go({page:"map",key,depth});
 export const guardText = (v,message) => {if(!v.trim()) throw Error(message);return v.trim()};
 export const asList = strings => `<ul>${strings.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-export async function refresh() {Object.assign(s,await api("overview"))}
+export async function refresh() {
+  const cid=s.cid, data=await api("overview",{cid});
+  if(s.cid===cid){s.stats=data.stats;s.items=data.items}
+}
 act.close = () => popup.close();
 act.jump = value => mapTo(value);
 act.chapter = value => mapTo(value,1);

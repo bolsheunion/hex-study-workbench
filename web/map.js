@@ -1,3 +1,4 @@
+import {saveSoon} from "./workspace.js";
 import {$, $$, act, api, btn, esc, icon, mapTo, modal, noteFor, num, parts, refresh, s,
         safe, splitKey, toast, ui, where} from "./shared.js";
 
@@ -165,6 +166,7 @@ act.rate = async val=>{
   box.dataset.dirty=1;
   await saveNotes();
   await refresh();
+  if(!box.isConnected || s.view.page!=="map")return;
   const scroll=$(".reader").scrollTop;
   renderMap();
   $(".reader").scrollTop=scroll;
@@ -192,6 +194,7 @@ act.pick = key=>mapTo(key,s.view.depth);
 act.fine = key=>mapTo(key,3);
 act.clear = ()=>{
   s.clear=!s.clear;
+  saveSoon();
   $(".honey").classList.toggle("clear",s.clear);
   $("#clarity").textContent=s.clear?"显示记忆程度":"全部看清";
 };
@@ -199,6 +202,7 @@ act.more = val=>ui.go({...s.view, key:splitKey(s.view.key,s.view.depth), from:Nu
 act.zoom = val=>{
   const svg=$(".honey"), scale=val==="0"?1:Math.min(2.2,Math.max(0.7,Number(svg.dataset.zoom||1)+Number(val)));
   svg.dataset.zoom=scale;
+  saveSoon();
   svg.setAttribute("viewBox",[-362/scale,-323/scale,724/scale,646/scale].join(" "));
 };
 act.toc = () => modal("课程目录",`<div class="rows">${s.course.chapters.map((ch,i)=>

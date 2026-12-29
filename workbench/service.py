@@ -72,7 +72,7 @@ class Service:
         self.store = store
         self.engine = engine or Codex()
 
-    def call(self, action, data):
+    def call(self, action, data, *, before_write=None):
         require(type(data) is dict, "请求格式无效。")
         db = self.store
         cid = text(data.get("cid", DEMO), 64, field="课程编号")
@@ -110,17 +110,23 @@ class Service:
         if action == "remove":
             db.remove(cid, text(data.get("title"), 100))
             return {}
+        if action == "save-tabs":
+            tabs = data.get("tabs")
+            require(isinstance(tabs, dict) and len(pack(tabs).encode()) <= 262144, "页面位置数据无效。")
+            require(any(c["id"] == cid for c in db.catalog()), "课程不存在。")
+            db.set_meta("tabs:" + cid, tabs)
+            return {}
         if action == "figures":
             ref = data.get("page")
             require(type(ref) is int and 1 <= ref <= MAX_PAGES, "页码无效。")
             return {"images": db.figures(cid, ref)}
         if action in ("item", "draft", "assist", "review", "appeal", "follow"):
-            return self.handle_item(action, data, cid)
+            return self.handle_item(action, data, cid, before_write)
         course = db.course(cid)
         lookup = points(course)
         if action == "open":
             db.set_meta("current", cid)
-            return {"course": course, **self.overview(cid, course)}
+            return {"course": course, "tabs": db.meta("tabs:" + cid, {}), **self.overview(cid, course)}
         if action == "overview":
             return self.overview(cid, course)
         if action == "memo":
@@ -147,7 +153,7 @@ class Service:
             db.add_questions(cid, added)
             return {"added": len(added)}
         if action == "question":
-            return self.generate(cid, lookup, data)
+            return self.generate(cid, lookup, data, before_write)
         raise InputError("没有这个操作。")
 
     def overview(self, cid, course):
@@ -156,7 +162,7 @@ class Service:
         return {"memory": memories, "stats": ledger(course, memories, items),
                 "items": [brief(q) for q in items]}
 
-    def generate(self, cid, lookup, data):
+    def generate(self, cid, lookup, data, before_write=None):
         parent = text(data.get("parent", ""), 64, empty=True)
         details = text(data.get("instructions", ""), 1500, empty=True)
         focus = ""
@@ -185,10 +191,12 @@ class Service:
                    "difficulty": difficulty, "instructions": details, "previous": previous}
         raw = self.engine.ask(data.get("job"), "question", payload)
         new = make_question(check_question(raw["question"], keys), difficulty, kind, parent)
+        if before_write:
+            before_write()
         self.store.add_questions(cid, [new])
         return visible(new)
 
-    def handle_item(self, action, data, cid):
+    def handle_item(self, action, data, cid, before_write=None):
         db = self.store
         qid = text(data.get("id"), 64)
         rev = data.get("rev")
@@ -199,6 +207,11 @@ class Service:
         if action == "draft":
             q["draft"] = text(data.get("draft"), 12000, empty=True, field="作答")
             q["chatDraft"] = text(data.get("chatDraft", ""), 3000, empty=True, field="追问")
+            if "picked" in data:
+                chosen = array(data["picked"], 8, field="选卡")
+                require(all(type(k) is str and k in q.get("cards", ()) for k in chosen),
+                        "选卡不属于这道题。")
+                q["picked"] = list(dict.fromkeys(chosen))
         elif action == "assist":
             aid = data.get("aid")
             require(aid in ("hint", "solution", "cards"), "提示类型无效。")
@@ -210,6 +223,8 @@ class Service:
                 rng.shuffle(q["cards"])
         else:
             self.evaluate(q, action, data)
+        if before_write:
+            before_write()
         db.update(cid, q)
         return visible(q)
 

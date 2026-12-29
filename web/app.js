@@ -3,10 +3,11 @@ import {$, $$, act, api, btn, esc, icon, mapTo, modal, option, parts, popup, s,
 import {renderMap, saveNotes} from "./map.js";
 import {renderLibrary, saveImport} from "./library.js";
 import {renderPractice, saveAnswer} from "./practice.js";
+import {tab, saveTabs, saveSoon, restoreScroll, taskBadge, connectTasks, running,
+        resumeTasks, seenOnOpen} from "./workspace.js";
 
 const pages = {map:"知识地图", practice:"练习室", records:"复习台账", library:"我的课程"};
 const symbols = {map:"map",practice:"pen",records:"ledger"};
-let lastMap = {page:"map",key:"0",depth:1};
 let navIndex = 0;
 
 function header() {
@@ -17,36 +18,42 @@ function header() {
     <nav>${Object.keys(symbols).map(page=>btn("nav",pages[page],page,
       page===s.view.page?"tab active":"tab",symbols[page])).join("")}</nav>
     <div class="tools">${btn("find","","","plain square","search","搜索课程  /")}
+      <div id="jobBox" hidden></div>
       <button data-do="connection" class="status" title="Codex 连接与数据说明">
         <i class="lamp ${s.auth?.ok?"online":""}"></i>Codex</button>
       ${btn("nav","课程","library",s.view.page==="library"?"primary":"outline","plus")}
       ${btn("menu","","","plain square","dots","工作台菜单")}</div>`;
   $("#picker").onchange = e => safe(()=>ui.open(e.target.value));
+  taskBadge();
 }
-function setView(view) {
-  s.view = view;
-  if (view.page==="map") lastMap = view;
+async function setView(view) {
+  view=s.view={...view};
   header();
   document.title = s.course.title+" · "+pages[view.page]+" - Hex Study";
   $("#stage").className = view.page;
-  safe(()=>({map:renderMap, practice:renderPractice, records:renderRecords, library:renderLibrary})[view.page]());
+  const paint=({map:renderMap,practice:renderPractice,records:renderRecords,library:renderLibrary})[view.page];
+  const drawing=paint();
+  taskBadge();
+  if(drawing) await drawing;
+  if(s.view!==view)return;
+  restoreScroll();taskBadge();seenOnOpen();saveSoon();
 }
 ui.paint = () => setView(s.view);
 ui.flush = async () => {
   if (s.view.page==="practice") await saveAnswer();
   if (s.view.page==="map") await saveNotes();
   if (s.view.page==="library") await saveImport();
+  await saveTabs();
 };
 ui.go = async (view, replace=false) => {
   await ui.flush();
   if (popup.open) popup.close();
   if (!replace) navIndex++;
   history[replace?"replaceState":"pushState"]({cid:s.cid,view,index:navIndex},"","/");
-  setView(view);
-  window.scrollTo(0,0);
+  return setView(view);
 };
 ui.open = async (cid, view=null, mode="push") => {
-  if (s.course) await ui.flush();
+  if (s.course && mode!=="removed") await ui.flush();
   const control = await api("catalog");
   s.catalog = control.catalog;
   s.features = control.features;
@@ -59,15 +66,15 @@ ui.open = async (cid, view=null, mode="push") => {
     s.points[[i,j,k].join(".")] = p;
   })));
   s.q = null;
-  s.plan = null;
-  lastMap = {page:"map",key:"0",depth:1};
+  s.plan = s.tabs.plan||null;
+  s.clear=!!s.tabs.clear;
   if (popup.open) popup.close();
-  view ||= lastMap;
+  view ||= (mode==="replace" && s.tabs[s.tabs.last]) || s.tabs.map || {page:"map",key:"0",depth:1};
   if (mode!=="history") {
     if (mode==="push") navIndex++;
     history[mode==="push"?"pushState":"replaceState"]({cid:target,view,index:navIndex},"","/");
   }
-  setView(view);
+  return setView(view);
 };
 window.addEventListener("popstate", e=>safe(async()=>{
   if (!e.state || !s.course) return;
@@ -75,19 +82,25 @@ window.addEventListener("popstate", e=>safe(async()=>{
   navIndex = e.state.index;
   if (e.state.cid!==s.cid) return ui.open(e.state.cid,e.state.view,"history");
   await ui.flush();
-  setView(e.state.view);
+  return setView(e.state.view);
 }));
-act.nav = page => ui.go(page==="map"?lastMap:{page});
+document.addEventListener("scroll",e=>{
+  if(s.cid && (e.target===document || e.target.closest?.("#stage")))saveSoon();
+},true);
+act.nav = tab;
 act.home = () => mapTo("0");
 act.back = () => navIndex>0 ? history.back() : mapTo("0");
 act.menu = () => modal("工作台",`<div class="menu-list">
   ${btn("nav","导入、导出与管理课程","library","soft","stack")}
   ${btn("connection","Codex 连接与数据说明","","soft","spark")}
   ${btn("shutdown","保存并退出工作台","","outline","close")}</div>
-  <p class="muted">Hex Study 1.0 · MITNC-1.1<br>学习记录保存在本机的 HexStudy 目录。</p>`);
+  <p class="muted">Hex Study 1.1 · MITNC-1.1<br>学习记录保存在本机的 HexStudy 目录。</p>`);
 act.shutdown = async () => {
   await ui.flush();
+  if (running(s.job) &&
+     !confirm("退出会停止未完成的 Codex 任务。已保存的草稿会保留。确认退出吗？"))return;
   await api("quit");
+  s.cid="";
   popup.close();
   sessionStorage.removeItem("hex-key");
   $("#top").remove();
@@ -102,7 +115,7 @@ act.connection = async () => {
     <h3>本机操作</h3><p>读课件、预览原图、记笔记、查看原题和复习台账均在本机完成。登录状态由 Codex CLI 管理。</p>
     <h3>发送给 Codex 的内容</h3>
     <p>建课发送所选页的文字、编号、标题和要求。页图需要单独勾选。现场出题发送候选知识点和出题要求，变式还包含原题和最近反馈。</p>
-    <p>批阅发送题干、参考解和本次原答。追问和复核还会附上相关草稿或对话。篮中的卡片始终留在浏览器。请求会消耗当前账户的额度。</p>
+    <p>批阅发送题干、参考解和本次原答。追问和复核还会附上相关草稿或对话。选卡记录只保存在本机。请求会消耗当前账户的额度。</p>
     <h3>首次接入</h3><p>安装 Codex CLI 并运行 <code>codex login</code>。本应用没有密钥输入框。授课资料需要具备相应使用权限。</p>
     ${btn("connection","重新检测","","primary","reset")}`);
   await probe();
@@ -190,7 +203,9 @@ async function start() {
   try {
     const old=history.state;
     if (old?.index) navIndex=old.index;
+    await connectTasks();
     await ui.open(old?.cid||null,old?.view||null,"replace");
+    resumeTasks();
     await probe();
   } catch(e) {
     $("#stage").innerHTML=`<p class="splash">${esc(e.message)}</p>`;

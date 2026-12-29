@@ -95,6 +95,7 @@ class Store:
         with self.connect() as db:
             r = db.execute("DELETE FROM courses WHERE id=? AND title=?", (cid, title))
             require(r.rowcount == 1, "课程名不匹配。")
+            db.execute("DELETE FROM meta WHERE key=?", ("tabs:" + cid,))
 
     def catalog(self):
         with self.connect() as db:
@@ -124,6 +125,11 @@ class Store:
     def set_meta(self, key, value):
         with self.connect() as db:
             db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (key, pack(value)))
+
+    def replace_draft(self, before, draft):
+        with self.connect() as db:
+            saved = db.execute("UPDATE meta SET data=? WHERE key='draft' AND data=?", (pack(draft), before))
+            require(saved.rowcount == 1, "建课材料已经改变，本次生成没有覆盖新草稿。")
 
     def memories(self, cid):
         with self.connect() as db:

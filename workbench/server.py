@@ -8,6 +8,7 @@ import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .tasks import Tasks
 from .model import MAX_BODY, ROOT, InputError, pack
 
 STATIC = {
@@ -15,7 +16,7 @@ STATIC = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/logo.svg": ("logo.svg", "image/svg+xml"),
     **{"/" + name + ".js": (name + ".js", "text/javascript; charset=utf-8")
-       for name in ("app", "map", "library", "practice", "shared")},
+       for name in ("app", "map", "library", "practice", "shared", "workspace")},
 }
 
 
@@ -25,6 +26,7 @@ class Server(ThreadingHTTPServer):
     def __init__(self, service, port=0):
         super().__init__(("127.0.0.1", port), Handler)
         self.service = service
+        self.tasks = Tasks(service)
         self.token = secrets.token_urlsafe(32)
         self.host = "127.0.0.1:" + str(self.server_port)
         self.origin = "http://" + self.host
@@ -32,7 +34,7 @@ class Server(ThreadingHTTPServer):
 
     def server_close(self):
         if hasattr(self, "service"):
-            self.service.engine.cancel()
+            self.tasks.stop()
         super().server_close()
 
 
@@ -94,7 +96,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(200, {"ok": True})
                 self.server.shutdown()
                 return
-            self.respond(200, self.server.service.call(action, data))
+            self.respond(200, self.server.tasks.dispatch(action, data))
         except InputError as exc:
             self.respond(400, {"error": str(exc)})
         except (ValueError, TypeError, RecursionError, OverflowError):

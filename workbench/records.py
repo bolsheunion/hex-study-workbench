@@ -25,6 +25,7 @@ def visible(q):
         out["hint"] = q["hint"]
     if "cards" in q["aids"]:
         out["cards"] = q["cards"]
+        out["picked"] = q.get("picked", [])
     if "solution" in q["aids"] or q["void"]:
         out["solution"] = q["solution"]
     if q["log"] or "solution" in q["aids"]:

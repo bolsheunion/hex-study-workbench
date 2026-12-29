@@ -1,5 +1,6 @@
 import {$, $$, act, api, btn, download, esc, guardText, icon, modal, option, popup,
-        s, safe, task, toast, ui} from "./shared.js";
+        s, safe, readFile, toast, ui} from "./shared.js";
+import {startTask, frozen} from "./workspace.js";
 
 const emptyDraft=()=>({title:"",heading:"",instructions:"",selection:"",pages:[],chapters:[]});
 let timer, dirty=false, save=Promise.resolve();
@@ -126,7 +127,7 @@ function draw() {
   $("#drop").ondragleave=()=>$("#drop").classList.remove("drag");
   $("#drop").ondrop=e=>{
     e.preventDefault();$("#drop").classList.remove("drag");
-    safe(()=>addFiles([...e.dataTransfer.files]));
+    if(!frozen())safe(()=>addFiles([...e.dataTransfer.files]));
   };
   pageStats();
 }
@@ -153,7 +154,7 @@ async function addFiles(files) {
   for(const f of files) {
     try {
       if(f.size>32*1024*1024) throw Error("文件大于 32 MiB。");
-      const out=await task("read",{file:await asBase64(f),name:f.name,figures:collect},"正在本机提取资料");
+      const out=await readFile({file:await asBase64(f),name:f.name,figures:collect});
       if(d.pages.length+out.pages.length>600) throw Error("一份草稿最多容纳 600 页。");
       const old=d.pages.length;
       d.pages.push(...out.pages);
@@ -220,11 +221,8 @@ act.build=async()=>{
   const sendImages=$("#sendImages").checked;
   const sources=ids.map(id=>({id,text:d.pages[id-1].text,images:sendImages?d.pages[id-1].images:[]}));
   await saveImport();
-  const result=await task("chapter",{title:d.title,heading:d.heading,instructions:d.instructions,
-    sources,sendImages},"Codex 正在整理这一章");
-  d.chapters.push(result); d.heading=""; d.selection="";
-  queue();draw();await saveImport();
-  act.previewChapter(d.chapters.length-1);
+  if(s.draft!==d || s.view.page!=="library")return;
+  return startTask("chapter",{title:d.title,heading:d.heading,instructions:d.instructions,sources,sendImages});
 };
 act.previewChapter=v=>{
   const c=s.draft.chapters[Number(v)];
@@ -276,5 +274,11 @@ act.removeCourse=()=>modal("移除当前课程？",`<p>本机这门课的讲义�
   ${btn("removeConfirmed","删除当前课程及记录","","outline danger")}`);
 act.removeConfirmed=async()=>{
   if($("#removeName").value!==s.course.title) throw Error("课程名不匹配。");
-  await api("remove",{title:s.course.title}); await ui.open("demo");
+  await ui.flush();
+  await api("remove",{title:s.course.title});
+  if(s.job?.cid===s.cid) {
+    await api("task-seen",{job:s.job.job});
+    s.job=null;
+  }
+  await ui.open("demo",null,"removed");
 };

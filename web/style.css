@@ -84,6 +84,18 @@ nav { display:flex; height:100%; align-items:stretch; gap:clamp(8px,1.65vw,28px)
 .tab.active:after { content:""; position:absolute; bottom:0; left:3px; right:3px; height:3px; background:var(--sea); border-radius:3px 3px 0 0 }
 .tools { display:flex; gap:5px; align-items:center; white-space:nowrap }
 .status { font-weight:550; padding-inline:9px; margin-right:6px }
+html { scroll-padding-top:84px }
+#top { position:sticky; top:0; z-index:10 }
+#jobBox { display:inline-flex; align-items:center; border-radius:12px; background:var(--mint); color:var(--deep); font-size:14px; font-variant-numeric:tabular-nums }
+#jobBox[data-state=ready] { color:white; background:var(--sea) }
+#jobBox[data-state=error] { color:#874300; background:#fff0d9 }
+.job-link,.job-cancel { border-radius:10px; padding:7px 12px; min-height:39px }
+.job-link:hover,.job-cancel:hover { background:#13372914 }
+.job-cancel { width:36px; padding:0; border-left:1px solid #006e6328; border-radius:0 10px 10px 0 }
+.tab[data-task]::before { content:""; width:8px; height:8px; position:absolute; right:-5px; top:calc(50% - 11px); border-radius:50%; background:#cf7904 }
+.tab[data-task=ready]::before { background:#008971 }
+.tab[data-task=error]::before { background:#ba4e36 }
+.split[inert],.split>section[inert] { background:#fafcfb }
 .lamp { display:block; width:7px; height:7px; background:#a8b1b4; border-radius:50%; box-shadow:0 0 0 4px #edf0f0 }
 .lamp.online { background:#1d9e70; box-shadow:0 0 0 4px #e0f5eb }
 
@@ -246,6 +258,7 @@ dialog.wide { width:min(1024px,94vw) }
   .reader { padding:21px }
 }
 @media(max-width:920px) {
+  html { scroll-padding-top:116px }
   :root { --pad:16px }
   #top { height:auto; flex-wrap:wrap; gap:4px; padding-top:10px }
   nav { order:3; width:100%; height:47px; justify-content:center; gap:6vw }
@@ -264,6 +277,9 @@ dialog.wide { width:min(1024px,94vw) }
   .record-table { padding:4px 11px }
 }
 @media(max-width:600px) {
+  #jobBox { font-size:13px }
+  .job-link { padding:6px 9px }
+  .tools:has(#jobBox:not([hidden])) [data-do="find"] { display:none }
   :root { --pad:11px; font-size:14px }
   .brand b,.status { display:none }
   .picker { flex:1; border:0; min-width:60px }
@@ -291,6 +307,10 @@ dialog.wide { width:min(1024px,94vw) }
   .file-row button>small { display:none }
   .board-head b { display:none }
   .zoom .square { width:30px; height:28px }
+}
+@media(max-width:425px) {
+  .tools:has(#jobBox:not([hidden])) [data-do="nav"] { display:none }
+  .job-cancel { width:32px }
 }
 @media(prefers-reduced-motion:reduce) {
   * { animation:none!important; transition:none!important }
